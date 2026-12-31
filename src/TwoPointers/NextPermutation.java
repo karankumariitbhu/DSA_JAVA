@@ -1,18 +1,54 @@
 package TwoPointers;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
 
 public class NextPermutation {
-    // Brute force idea: generate every permutation, sort them lexicographically,
-    // then select the permutation immediately after the current one.
-    // Time: O(n! * n) or worse with sorting; Space: O(n! * n).
-    // This method is intentionally represented as an explanation because generating
-    // all permutations is impractical even for small arrays.
+    // Brute force: generate all permutations, sort them lexicographically,
+    // and choose the one immediately after the input permutation.
+    // Time: factorial; Space: factorial. This is only for learning, not large inputs.
+    public static void nextPermutationBrute(int[] nums) {
+        List<int[]> all = new ArrayList<>();
+        generate(nums.clone(), 0, all);
+
+        all.sort((a, b) -> {
+            for (int i = 0; i < a.length; i++) {
+                if (a[i] != b[i]) return Integer.compare(a[i], b[i]);
+            }
+            return 0;
+        });
+
+        int current = -1;
+        for (int i = 0; i < all.size(); i++) {
+            if (Arrays.equals(all.get(i), nums)) {
+                current = i;
+                break;
+            }
+        }
+
+        // If input is the last permutation, wrap around to the first.
+        int[] next = all.get((current + 1) % all.size());
+        System.arraycopy(next, 0, nums, 0, nums.length);
+    }
+
+    private static void generate(int[] nums, int index, List<int[]> all) {
+        if (index == nums.length) {
+            all.add(nums.clone());
+            return;
+        }
+        for (int i = index; i < nums.length; i++) {
+            swap(nums, index, i);
+            generate(nums, index + 1, all);
+            swap(nums, index, i); // Backtrack: restore the array.
+        }
+    }
 
     // Optimal: find the first rising pair from the right, swap with the next larger
     // element on the right, then reverse the suffix.
     // Time: O(n), Space: O(1)
-    public static void nextPermutation(int[] nums) {
+    public static void nextPermutationOptimal(int[] nums) {
         int i = nums.length - 2;
 
         // Find the pivot: first index where nums[i] < nums[i + 1].
@@ -20,14 +56,12 @@ public class NextPermutation {
 
         if (i >= 0) {
             int j = nums.length - 1;
-
-            // Rightmost element greater than the pivot is the smallest valid successor.
+            // Rightmost element greater than pivot is its smallest valid successor.
             while (nums[j] <= nums[i]) j--;
-
             swap(nums, i, j);
         }
 
-        // Reverse the descending suffix to make it the smallest possible suffix.
+        // Reverse descending suffix to make it the smallest possible suffix.
         reverse(nums, i + 1, nums.length - 1);
     }
 
