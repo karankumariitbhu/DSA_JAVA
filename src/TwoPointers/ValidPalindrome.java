@@ -1,7 +1,7 @@
 package TwoPointers;
 
 public class ValidPalindrome {
-    // Brute force: build a cleaned string, reverse it, and compare.
+    // Brute force: keep only letters/digits, lowercase them, reverse, and compare.
     // Time: O(n), Space: O(n)
     public static boolean isPalindromeBrute(String s) {
         StringBuilder clean = new StringBuilder();
@@ -12,11 +12,12 @@ public class ValidPalindrome {
             }
         }
 
-        String reversed = clean.reverse().toString();
-        return clean.toString().equals(reversed);
+        String original = clean.toString();
+        String reversed = new StringBuilder(original).reverse().toString();
+        return original.equals(reversed);
     }
 
-    // Optimal: compare valid characters from both ends without building a new string.
+    // Optimal: compare valid characters from both ends without creating a new string.
     // Time: O(n), Space: O(1)
     public static boolean isPalindromeOptimal(String s) {
         int left = 0;
