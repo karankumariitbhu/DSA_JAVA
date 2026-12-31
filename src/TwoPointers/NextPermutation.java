@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 public class NextPermutation {
     // Brute force: generate all permutations, sort them lexicographically,
@@ -38,7 +40,12 @@ public class NextPermutation {
             all.add(nums.clone());
             return;
         }
+        Set<Integer> usedAtThisPosition = new HashSet<>();
+
         for (int i = index; i < nums.length; i++) {
+            // Avoid generating the same permutation more than once when values repeat.
+            if (!usedAtThisPosition.add(nums[i])) continue;
+
             swap(nums, index, i);
             generate(nums, index + 1, all);
             swap(nums, index, i); // Backtrack: restore the array.
